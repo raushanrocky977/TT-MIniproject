@@ -1,0 +1,132 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+#include <random>
+#include <ctime>
+
+using namespace std;
+
+// Question Structure
+struct Question {
+    string q;
+    vector<string> opt;
+    string ans;
+    string hint;
+};
+
+class QuizGame {
+private:
+    int score;
+    vector<Question> easyQ, mediumQ, hardQ;
+
+public:
+    QuizGame() {
+        score = 0;
+        setupQuestions();
+    }
+
+    void setupQuestions() {
+        // Easy Questions
+        easyQ = {
+            {"What is the sum of 2 + 2?", {"3", "4", "5", "6"}, "4", "Basic addition"},
+            {"What is the capital of India?", {"Delhi", "Mumbai", "Chennai", "Kolkata"}, "Delhi", "Starts with D"},
+            {"What is the color of the sky?", {"Blue", "Red", "Green", "Yellow"}, "Blue", "Clear day color"}
+        };
+
+        // Medium Questions
+        mediumQ = {
+            {"What is the result of 5 * 6?", {"30", "25", "20", "35"}, "30", "Multiply 5 and 6"},
+            {"What is Python?", {"Snake", "Programming Language", "Game", "OS"}, "Programming Language", "Used in coding"},
+            {"What does HTML stand for?", {"Hyper Text Markup Language", "High Text", "None", "Other"}, "Hyper Text Markup Language", "Web development"}
+        };
+
+        // Hard Questions
+        hardQ = {
+            {"What is the binary representation of 10?", {"1010", "1001", "1111", "1100"}, "1010", "Base 2"},
+            {"What does OOP stand for?", {"Object Oriented Programming", "Only One Program", "None", "Other"}, "Object Oriented Programming", "Programming Concept"},
+            {"What is the value of 2 to the power 5?", {"32", "16", "25", "10"}, "32", "2*2*2*2*2"}
+        };
+    }
+
+    void start() {
+        int choice;
+        cout << "\n===============================" << endl;
+        cout << "      WELCOME TO QUIZ PRO      " << endl;
+        cout << "===============================" << endl;
+        cout << "Select Difficulty:\n1. Easy\n2. Medium\n3. Hard\nChoice: ";
+        cin >> choice;
+
+        vector<Question> selectedQuestions;
+        if (choice == 1) selectedQuestions = easyQ;
+        else if (choice == 2) selectedQuestions = mediumQ;
+        else if (choice == 3) selectedQuestions = hardQ;
+        else {
+            cout << "Invalid choice! Defaulting to Easy." << endl;
+            selectedQuestions = easyQ;
+        }
+
+        // --- FIXED RANDOMIZATION ---
+        random_device rd; 
+        mt19937 rng(rd()); // Modern random engine
+        shuffle(selectedQuestions.begin(), selectedQuestions.end(), rng);
+
+        score = 0;
+        for (int i = 0; i < (int)selectedQuestions.size(); i++) {
+            displayQuestion(selectedQuestions[i], i + 1);
+        }
+
+        displayResult((int)selectedQuestions.size());
+    }
+
+    void displayQuestion(Question q, int num) {
+        string userAns;
+        char hintChoice;
+
+        cout << "\n-------------------------------";
+        cout << "\nQ" << num << ": " << q.q << endl;
+        for (int i = 0; i < (int)q.opt.size(); i++) {
+            cout << i + 1 << ". " << q.opt[i] << endl;
+        }
+
+        cout << "\nNeed a hint? (y/n): ";
+        cin >> hintChoice;
+        if (hintChoice == 'y' || hintChoice == 'Y') {
+            cout << "HINT: " << q.hint << endl;
+        }
+
+        cout << "Enter your answer (Exact text): ";
+        cin.ignore(1000, '\n'); // Clear buffer properly
+        getline(cin, userAns);
+
+        if (userAns == q.ans) {
+            cout << ">> CORRECT! +" << endl;
+            score++;
+        } else {
+            cout << ">> WRONG! Correct answer is: " << q.ans << endl;
+        }
+    }
+
+    void displayResult(int total) {
+        cout << "\n===============================" << endl;
+        cout << "           QUIZ OVER!          " << endl;
+        cout << "Your Final Score: " << score << "/" << total << endl;
+        cout << "===============================" << endl;
+    }
+};
+
+int main() {
+    QuizGame game;
+    char playAgain;
+
+    do {
+        game.start();
+        cout << "\nDo you want to play again? (y/n): ";
+        cin >> playAgain;
+    } while (playAgain == 'y' || playAgain == 'Y');
+
+    cout << "Thank you for playing!" << endl;
+    return 0;
+}
+
+
